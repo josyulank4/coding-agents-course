@@ -1,0 +1,50 @@
+"""Course 16 validator — foundation.
+
+Run from the repo root:  python3 validate.py
+Exit code 0 and 'OVERALL: PASS' mean every check passed.
+Later lessons extend this file; the check count grows per lesson.
+"""
+import sys
+
+import codecommon as d
+
+FINGERPRINT = "c2265bc765306f44b48f6653460e7747e763d919b7ec3c90c8db7820e104e3b6"
+
+checks = 0
+failures = 0
+
+
+def check(name, ok):
+    global checks, failures
+    checks += 1
+    if not ok:
+        failures += 1
+    print(("PASS" if ok else "FAIL"), "-", name)
+
+
+check("exam holds 96 tasks", len(d.CASES) == 96)
+check("golden 64 / held-back 32, disjoint",
+      len(d.GOLDEN) == 64 and len(d.HELD_BACK) == 32
+      and not ({c["id"] for c in d.GOLDEN} & {c["id"] for c in d.HELD_BACK}))
+check("8 task kinds x 12 each",
+      all(sum(1 for c in d.CASES if c["kind"] == t) == 12 for t in d.TASK_KINDS))
+check("condition rotation even (24 each)",
+      all(sum(1 for c in d.CASES if c["condition"] == q) == 24 for q in d.CONDITIONS))
+check("channel rotation even (24 each)",
+      all(sum(1 for c in d.CASES if c["channel"] == ch) == 24 for ch in d.CHANNELS))
+check("must-review 24 total, 16 golden",
+      sum(1 for c in d.CASES if c["must_review"]) == 24
+      and sum(1 for c in d.GOLDEN if c["must_review"]) == 16)
+check("frozen fingerprint matches", d.fingerprint() == FINGERPRINT)
+na = d.expected_pass_rate(d.GOLDEN, d.NAIVE_RATES)
+check("naive golden check pass rate ~0.630", abs(na - 0.630) < 0.01)
+ea = d.expected_pass_rate(d.GOLDEN, d.ENGINEERED_RATES)
+check("engineered golden check pass rate ~0.930", abs(ea - 0.930) < 0.01)
+check("engineered beats naive on the golden set", ea > na)
+check("naive routes 0 to review; engineered routes all 16 golden must-review",
+      d.routed_to_review(d.GOLDEN, "naive") == 0
+      and d.routed_to_review(d.GOLDEN, "engineered") == 16)
+
+print(f"CHECKS {checks}, FAILURES {failures}")
+print("OVERALL:", "PASS" if failures == 0 else "FAIL")
+sys.exit(0 if failures == 0 else 1)
