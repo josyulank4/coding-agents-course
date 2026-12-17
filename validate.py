@@ -45,6 +45,22 @@ check("naive routes 0 to review; engineered routes all 16 golden must-review",
       d.routed_to_review(d.GOLDEN, "naive") == 0
       and d.routed_to_review(d.GOLDEN, "engineered") == 16)
 
+
+# Lesson 7 gaplab: the measured agent gap on the golden set.
+from lesson7 import gaplab
+
+_n, _e = gaplab.measure()
+check("gaplab naive measured ~0.629 on 510 checks",
+      _n["total"] == 510 and abs(_n["rate"] - 0.629) < 0.01)
+check("gaplab engineered measured ~0.935, beats naive by >0.25",
+      abs(_e["rate"] - 0.935) < 0.01 and _e["rate"] - _n["rate"] > 0.25)
+check("gaplab routing: naive 0/16, engineered 16/16, none auto-merged",
+      _n["routed"] == 0 and _e["routed"] == 16
+      and _e["auto_merged_must_review"] == 0)
+check("gaplab deterministic: re-measure identical",
+      gaplab.measure()[0]["passed"] == _n["passed"]
+      and gaplab.measure()[1]["passed"] == _e["passed"])
+
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
 sys.exit(0 if failures == 0 else 1)
