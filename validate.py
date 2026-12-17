@@ -141,6 +141,23 @@ check("testgate accounting: merged + held = 64, deterministic",
       all(r["merged"] + r["held"] == 64 for r in (_ng, _tg, _fs))
       and testgate.measure()[2]["escaped"] == 0)
 
+# Lesson 31 reviewlab: review postures measured on the golden set.
+from lesson31 import reviewlab
+
+_li, _pf, _pr = reviewlab.measure()
+check("reviewlab linear: 129 enter, 32 read, 96 escaped",
+      _li["failed"] == 129 and _li["read"] == 32
+      and _li["caught"] == 33 and _li["escaped"] == 96)
+check("reviewlab profile first: same minutes, escapes fall to 84",
+      _pf["read"] == 29 and _pf["caught"] == 45
+      and _pf["escaped"] == 84 and _pf["escaped"] < _li["escaped"])
+check("reviewlab profile + repair: 57 escaped, 21 green, 8 held",
+      _pr["caught"] == 72 and _pr["escaped"] == 57
+      and _pr["green"] == 21 and _pr["held"] == 8)
+check("reviewlab accounting: merged + held = 64, deterministic",
+      all(r["merged"] + r["held"] == 64 for r in (_li, _pf, _pr))
+      and reviewlab.measure()[2]["escaped"] == 57)
+
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
 sys.exit(0 if failures == 0 else 1)
