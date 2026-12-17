@@ -93,6 +93,21 @@ check("contextpack packed never overflows; dump overflows 32 of 64",
 check("contextpack deterministic: re-measure identical",
       contextpack.measure()[2]["passed"] == _pk["passed"])
 
+# Lesson 19 planlab: split and route measured on the golden set.
+from lesson19 import planlab
+
+_mo, _sp, _rt = planlab.measure()
+check("planlab monolith reproduces naive 0.629, auto-merges 16 must-review",
+      abs(_mo["rate"] - 0.629) < 0.01 and _mo["auto_must"] == 16)
+check("planlab split ~0.747 beats monolith by >0.10",
+      abs(_sp["rate"] - 0.747) < 0.01 and _sp["rate"] - _mo["rate"] > 0.10)
+check("planlab routing: 16 routed, 0 must-review auto-merged",
+      _rt["routed"] == 16 and _rt["auto_must"] == 0
+      and _rt["rate"] == _sp["rate"])
+check("planlab delivered ~0.804 with routing, deterministic",
+      abs(_rt["delivered_rate"] - 0.804) < 0.01
+      and planlab.measure()[2]["delivered_rate"] == _rt["delivered_rate"])
+
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
 sys.exit(0 if failures == 0 else 1)
