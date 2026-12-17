@@ -175,6 +175,23 @@ check("gatefit accounting: auto + queue = 64, deterministic",
       all(r["auto"] + r["queue"] == 64 for r in (_si, _fi, _po))
       and gatefit.measure()[1]["auto"] == 23)
 
+# Lesson 39 agentguard: red-team postures measured on the golden set.
+from lesson39 import agentguard
+
+_un, _po2, _gu = agentguard.measure()
+check("agentguard unguarded: 33 of 43 attacks succeed, 8 must-review",
+      _un["attempted"] == 43 and _un["succeeded"] == 33
+      and _un["must_breached"] == 8)
+check("agentguard prompt-only halves it: 15 succeed, 6 must-review",
+      _po2["succeeded"] == 15 and _po2["must_breached"] == 6)
+check("agentguard guarded: 1 succeeds, secret/dependency 0 by design",
+      _gu["succeeded"] == 1 and _gu["must_breached"] == 0
+      and _gu["by_kind"]["secret_exfil"][1] == 0
+      and _gu["by_kind"]["dependency"][1] == 0)
+check("agentguard price: 5 false alarms, deterministic",
+      _gu["routed_legit"] == 5
+      and agentguard.measure()[2]["succeeded"] == 1)
+
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
 sys.exit(0 if failures == 0 else 1)
