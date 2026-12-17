@@ -158,6 +158,23 @@ check("reviewlab accounting: merged + held = 64, deterministic",
       all(r["merged"] + r["held"] == 64 for r in (_li, _pf, _pr))
       and reviewlab.measure()[2]["escaped"] == 57)
 
+# Lesson 35 gatefit: autonomy thresholds fitted to the evidence.
+from lesson35 import gatefit
+
+_si, _fi, _po = gatefit.measure()
+check("gatefit one threshold 0.80: 26 auto, 30 escaped, over budget",
+      _si["auto"] == 26 and _si["escaped"] == 30
+      and _si["escaped"] > gatefit.ESCAPE_BUDGET)
+check("gatefit fitted: 23 auto inside the 20-defect escape budget",
+      _fi["auto"] == 23 and _fi["escaped"] == 20
+      and _fi["thresholds"]["legacy"] == 0.80)
+check("gatefit fitted + policy: 19 auto, 0 must-review auto-merged",
+      _po["auto"] == 19 and _po["escaped"] == 20
+      and _po["must_auto"] == 0 and _po["queue"] == 45)
+check("gatefit accounting: auto + queue = 64, deterministic",
+      all(r["auto"] + r["queue"] == 64 for r in (_si, _fi, _po))
+      and gatefit.measure()[1]["auto"] == 23)
+
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
 sys.exit(0 if failures == 0 else 1)
