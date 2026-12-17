@@ -78,6 +78,21 @@ check("agentloop repairs outnumber regressions, deterministic",
       _m["repaired"] > _m["broken"]
       and agentloop.measure()["final"] == _m["final"])
 
+# Lesson 15 contextpack: context strategy measured on the golden set.
+from lesson15 import contextpack
+
+_np, _du, _pk = contextpack.measure()
+check("contextpack no pack reproduces naive 0.629",
+      abs(_np["rate"] - 0.629) < 0.01)
+check("contextpack packed ~0.869 beats dump ~0.724 by >0.10",
+      abs(_pk["rate"] - 0.869) < 0.01 and abs(_du["rate"] - 0.724) < 0.01
+      and _pk["rate"] - _du["rate"] > 0.10)
+check("contextpack packed never overflows; dump overflows 32 of 64",
+      _pk["overflow"] == 0 and _du["overflow"] == 32
+      and _pk["avg_tokens"] < contextpack.BUDGET_TOKENS)
+check("contextpack deterministic: re-measure identical",
+      contextpack.measure()[2]["passed"] == _pk["passed"])
+
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
 sys.exit(0 if failures == 0 else 1)
