@@ -228,6 +228,27 @@ check("agentstack inventory 9 layers, $19.90/merge, deterministic",
       and abs(_st["per_merge"] - 19.90) < 0.5
       and agentstack.measure()["passed"] == _st["passed"])
 
+
+# Lesson 51 agentstack: the held-back capstone exam, opened once.
+from lesson51 import agentstack as _cap
+
+_m51 = _cap.measure()
+check("capstone held-back stack ~0.926 beats naive 0.621, 16 green",
+      abs(_m51["stack"]["rate"] - 0.926) < 0.01
+      and abs(_m51["naive"]["rate"] - 0.621) < 0.01
+      and _m51["stack"]["tasks_fully_green"] == 16)
+check("capstone routing: 8/8 routed, 0 auto-merged, naive 8",
+      _m51["stack"]["routed"] == 8
+      and _m51["stack"]["auto_merged_must_review"] == 0
+      and _m51["naive"]["auto_merged_must_review"] == 8)
+check("capstone verdict READY, weakest untested ~0.859, 19 fail",
+      _m51["ready"] and _m51["weakest"][0] == "untested"
+      and _m51["stack"]["total"] - _m51["stack"]["passed"] == 19)
+check("capstone generalisation gap ~+0.010, deterministic",
+      abs(_m51["golden_rate"] - _m51["stack"]["rate"] - 0.010) < 0.01
+      and _cap.measure()["stack"]["passed"]
+      == _m51["stack"]["passed"])
+
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
 sys.exit(0 if failures == 0 else 1)
