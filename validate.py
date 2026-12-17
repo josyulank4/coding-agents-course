@@ -61,6 +61,23 @@ check("gaplab deterministic: re-measure identical",
       gaplab.measure()[0]["passed"] == _n["passed"]
       and gaplab.measure()[1]["passed"] == _e["passed"])
 
+
+# Lesson 11 agentloop: iteration measured from the Lesson 7 start state.
+from lesson11 import agentloop
+
+_m = agentloop.measure()
+check("agentloop one shot reproduces gaplab naive 0.629",
+      abs(_m["one_shot_rate"] - 0.629) < 0.01)
+check("agentloop final ~0.927, loop buys >0.25",
+      abs(_m["final_rate"] - 0.927) < 0.01
+      and _m["final_rate"] - _m["one_shot_rate"] > 0.25)
+check("agentloop green accounting: green by turn + exhausted = 64",
+      sum(_m["green_by_turn"]) + _m["exhausted"] == 64
+      and _m["exhausted"] == 25)
+check("agentloop repairs outnumber regressions, deterministic",
+      _m["repaired"] > _m["broken"]
+      and agentloop.measure()["final"] == _m["final"])
+
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
 sys.exit(0 if failures == 0 else 1)
