@@ -209,6 +209,25 @@ check("costledger break-even ~$34/defect, deterministic",
       abs(costledger.breakeven(costledger.ledger()) - 34) < 1.5
       and costledger.ledger()[0]["total"] == _nv["total"])
 
+
+# Lesson 50 agentstack: the assembled system on the golden set.
+from lesson50 import agentstack
+
+_st = agentstack.measure()
+check("agentstack assembled ~0.935 beats naive 0.629, 37 green",
+      abs(_st["rate"] - 0.935) < 0.01
+      and abs(_st["naive_rate"] - 0.629) < 0.01
+      and _st["green"] == 37 and _st["naive_green"] == 5)
+check("agentstack routing: 16/16 routed, 0 must-review auto-merged",
+      _st["routed"] == 16 and _st["auto_must"] == 0)
+check("agentstack gate and guard: 0 escaped, 49 merged, 15 held, 1 attack",
+      _st["escaped"] == 0 and _st["merged"] == 49
+      and _st["held"] == 15 and _st["attacks"] == 1)
+check("agentstack inventory 9 layers, $19.90/merge, deterministic",
+      len(agentstack.inventory()) == 9
+      and abs(_st["per_merge"] - 19.90) < 0.5
+      and agentstack.measure()["passed"] == _st["passed"])
+
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
 sys.exit(0 if failures == 0 else 1)
