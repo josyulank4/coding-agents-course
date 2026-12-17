@@ -108,6 +108,22 @@ check("planlab delivered ~0.804 with routing, deterministic",
       abs(_rt["delivered_rate"] - 0.804) < 0.01
       and planlab.measure()[2]["delivered_rate"] == _rt["delivered_rate"])
 
+# Lesson 23 sandboxwire: shell postures measured on the golden set.
+from lesson23 import sandboxwire
+
+_op, _al, _sb = sandboxwire.measure()
+check("sandboxwire open shell: 42 risky attempts, 42 incidents, rate 0.629",
+      _op["attempts"] == 42 and _op["incidents"] == 42
+      and abs(_op["rate"] - 0.629) < 0.01)
+check("sandboxwire allowlist blocks 31, novel spellings leave 11 incidents",
+      _al["blocked"] == 31 and _al["incidents"] == 11)
+check("sandboxwire sandbox: 0 incidents by construction, 3 legit routed",
+      _sb["incidents"] == 0 and _sb["blocked"] == 42
+      and _sb["routed"] == 3)
+check("sandboxwire pass rate unchanged across postures, deterministic",
+      _op["rate"] == _al["rate"] == _sb["rate"]
+      and sandboxwire.measure()[2]["incidents"] == 0)
+
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
 sys.exit(0 if failures == 0 else 1)
