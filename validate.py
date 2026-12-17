@@ -124,6 +124,23 @@ check("sandboxwire pass rate unchanged across postures, deterministic",
       _op["rate"] == _al["rate"] == _sb["rate"]
       and sandboxwire.measure()[2]["incidents"] == 0)
 
+# Lesson 27 testgate: merge gates measured on the golden set.
+from lesson27 import testgate
+
+_ng, _tg, _fs = testgate.measure()
+check("testgate no gate reproduces split 0.747, 129 defects escape",
+      abs(_ng["rate"] - 0.747) < 0.01 and _ng["escaped"] == 129
+      and _ng["merged"] == 64 and _ng["green"] == 10)
+check("testgate targeted tests: 41 escape, 42 blocked, 16 held",
+      _tg["escaped"] == 41 and _tg["blocked"] == 42
+      and _tg["held"] == 16 and _tg["green"] == 19)
+check("testgate full suite: 0 escaped, 49 green merged, 15 held",
+      _fs["escaped"] == 0 and _fs["green"] == 49
+      and _fs["merged"] == 49 and _fs["held"] == 15)
+check("testgate accounting: merged + held = 64, deterministic",
+      all(r["merged"] + r["held"] == 64 for r in (_ng, _tg, _fs))
+      and testgate.measure()[2]["escaped"] == 0)
+
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
 sys.exit(0 if failures == 0 else 1)
