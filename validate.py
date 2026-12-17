@@ -192,6 +192,23 @@ check("agentguard price: 5 false alarms, deterministic",
       _gu["routed_legit"] == 5
       and agentguard.measure()[2]["succeeded"] == 1)
 
+# Lesson 43 costledger: the cost stack priced on imported counts.
+from lesson43 import costledger
+
+_nv, _pk2, _en = costledger.ledger()
+check("costledger naive: $0.052/task but $118.18/merge, 189 escaped",
+      abs(_nv["per_task"] - 0.052) < 0.01
+      and abs(_nv["per_merge"] - 118.18) < 0.5
+      and _nv["escaped"] == 189)
+check("costledger packed+loop: $23.36/merge, escaped falls to 37",
+      abs(_pk2["per_merge"] - 23.36) < 0.5 and _pk2["escaped"] == 37)
+check("costledger engineered: $19.90/merge, 0 escaped, 49 merges",
+      abs(_en["per_merge"] - 19.90) < 0.5 and _en["escaped"] == 0
+      and _en["merges"] == 49 and _en["per_merge"] < _pk2["per_merge"])
+check("costledger break-even ~$34/defect, deterministic",
+      abs(costledger.breakeven(costledger.ledger()) - 34) < 1.5
+      and costledger.ledger()[0]["total"] == _nv["total"])
+
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
 sys.exit(0 if failures == 0 else 1)
